@@ -1,6 +1,6 @@
 # cadeft80
 
-[![Python](https://github.com/protoconal/cadeft/actions/workflows/python.yml/badge.svg)](https://github.com/protoconal/cadeft/actions/workflows/python.yml)
+[![Python](https://github.com/utsu-ca/cadeft80/actions/workflows/python.yml/badge.svg)](https://github.com/utsu-ca/cadeft80/actions/workflows/python.yml)
 [![Apache 2 License](https://img.shields.io/badge/license-Apache2-blue.svg)](LICENSE)
 
 `cadeft80` is a dependency-free Python library for reading and writing the 80-byte (TD) Electronic Funds
