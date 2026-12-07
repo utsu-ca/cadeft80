@@ -6,6 +6,7 @@ Each entry contains a routing number in two forms, 0BBBTTTTT and TTTTT-BBB, e.g.
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import re
 import shutil
@@ -54,7 +55,7 @@ def write_fif_db(entries: list[tuple[str, str]], path: str, table: str = "fif") 
     """Replaces `table` in a SQLite database with (institution id, transit) rows."""
     if not re.fullmatch(r"\w+", table):
         raise CadeftError(f"invalid table name: {table!r}")
-    with sqlite3.connect(path) as db:
+    with contextlib.closing(sqlite3.connect(path)) as db, db:
         db.execute(f'DROP TABLE IF EXISTS "{table}"')
         db.execute(f'CREATE TABLE "{table}" ("institution id" TEXT, transit TEXT, '
                    'PRIMARY KEY ("institution id", transit))')

@@ -20,6 +20,7 @@ def main() -> int:
     parser.add_argument("--fif-db", help="fif mode: write a SQLite database (table --fif-table) instead of CSV")
     add_csv_arguments(parser)
     args = parser.parse_args()
+    sys.stdout.reconfigure(newline="")
     try:
         if args.mode == "fif":
             if args.latest:
