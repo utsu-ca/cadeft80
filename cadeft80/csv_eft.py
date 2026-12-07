@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import io
 import re
@@ -83,7 +84,7 @@ def load_fif(path: str, table: str) -> set[tuple[str, str]]:
     if path.lower().endswith((".db", ".sqlite", ".sqlite3")):
         if not re.fullmatch(r"\w+", table):
             raise CadeftError(f"invalid --fif-table: {table!r}")
-        with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        with contextlib.closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
             cur = db.execute(f'SELECT * FROM "{table}"')
             names = [_norm(d[0]) for d in cur.description]
             rows = [[("" if v is None else str(v)) for v in r] for r in cur]
