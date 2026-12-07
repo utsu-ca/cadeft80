@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import re
 import shutil
+import sqlite3
 import subprocess
 from typing import TextIO
 
@@ -47,3 +48,14 @@ def write_fif_csv(entries: list[tuple[str, str]], out: TextIO) -> None:
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_COLUMNS)
     writer.writerows(entries)
+
+
+def write_fif_db(entries: list[tuple[str, str]], path: str, table: str = "fif") -> None:
+    """Replaces `table` in a SQLite database with (institution id, transit) rows."""
+    if not re.fullmatch(r"\w+", table):
+        raise CadeftError(f"invalid table name: {table!r}")
+    with sqlite3.connect(path) as db:
+        db.execute(f'DROP TABLE IF EXISTS "{table}"')
+        db.execute(f'CREATE TABLE "{table}" ("institution id" TEXT, transit TEXT, '
+                   'PRIMARY KEY ("institution id", transit))')
+        db.executemany(f'INSERT INTO "{table}" VALUES (?, ?)', entries)

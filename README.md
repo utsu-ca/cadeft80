@@ -56,7 +56,8 @@ routing pairs are read), then pass it, or the PDF itself, to `--fif`:
 
 ```sh
 python -m cadeft80 --mode fif --file fif.pdf > fif.csv
-python -m cadeft80 --mode fif --latest > fif.csv   # fetch the newest PDF from payments.ca
+python -m cadeft80 --mode fif --latest > fif.csv   # newest Banks, Credit Union and Trust Companies PDFs from payments.ca
+python -m cadeft80 --mode fif --latest --fif-db fif.db   # same, as a SQLite database for --fif
 ```
 
 ## Testing

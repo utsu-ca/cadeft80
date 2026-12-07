@@ -7,7 +7,7 @@ import json
 import sys
 
 from . import parse_file80
-from .fif_pdf import parse_fif_text, pdf_to_text, write_fif_csv
+from .fif_pdf import parse_fif_text, pdf_to_text, write_fif_csv, write_fif_db
 from .csv_eft import add_csv_arguments, build_from_csv
 
 
@@ -16,20 +16,25 @@ def main() -> int:
     parser.add_argument("--mode", required=True, choices=("parse", "build", "csv", "fif"))
     parser.add_argument("--file", default="", help="input file (default: stdin)")
     parser.add_argument("--latest", action="store_true",
-                        help="fif mode: download the latest Banks Numeric List PDF from payments.ca")
+                        help="fif mode: download the latest Banks, Credit Union and Trust Companies lists from payments.ca")
+    parser.add_argument("--fif-db", help="fif mode: write a SQLite database (table --fif-table) instead of CSV")
     add_csv_arguments(parser)
     args = parser.parse_args()
     try:
         if args.mode == "fif":
             if args.latest:
                 from .fif_fetch import download_latest
-                path = download_latest()
-                print(f"cadeft80: downloaded {path}", file=sys.stderr)
+                paths = download_latest()
+                print("cadeft80: downloaded " + ", ".join(paths), file=sys.stderr)
             elif args.file:
-                path = args.file
+                paths = [args.file]
             else:
                 raise ValueError("--file (FIF PDF) or --latest is required")
-            write_fif_csv(parse_fif_text(pdf_to_text(path)), sys.stdout)
+            entries = list(dict.fromkeys(e for p in paths for e in parse_fif_text(pdf_to_text(p))))
+            if args.fif_db:
+                write_fif_db(entries, args.fif_db, args.fif_table)
+            else:
+                write_fif_csv(entries, sys.stdout)
             return 0
         if args.mode == "csv":
             sys.stdout.write(build_from_csv(args))

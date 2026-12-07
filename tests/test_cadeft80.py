@@ -64,12 +64,26 @@ class FifPdfTests(unittest.TestCase):
 
 
 class FifFetchTests(unittest.TestCase):
-    def test_find_latest_url(self):
-        from cadeft80.fif_fetch import find_latest_url
+    def test_find_latest_urls(self):
+        from cadeft80.fif_fetch import find_latest_urls
+        base = "https://www.payments.ca/sites/default/files/"
         html = ('<a href="/sites/default/files/2026-10-01-Banks_Numeric_List.pdf">a</a>'
-                '<a href="https://www.payments.ca/sites/default/files/2026-11-20-Banks_Numeric_List.pdf">b</a>')
-        self.assertEqual(find_latest_url(html),
-                         "https://www.payments.ca/sites/default/files/2026-11-20-Banks_Numeric_List.pdf")
+                f'<a href="{base}2026-11-20-Banks_Numeric_List.pdf">b</a>'
+                f'<a href="{base}2026-12-04-Trust_Companies_Numeric_List.pdf">c</a>'
+                f'<a href="{base}2026-12-04-Credit_Union_Caisse_Populaires_Numeric_List.pdf">d</a>')
+        self.assertEqual(sorted(find_latest_urls(html)), sorted([
+            base + "2026-11-20-Banks_Numeric_List.pdf",
+            base + "2026-12-04-Trust_Companies_Numeric_List.pdf",
+            base + "2026-12-04-Credit_Union_Caisse_Populaires_Numeric_List.pdf"]))
+
+    def test_db_round_trip_for_fif_lookup(self):
+        import os, tempfile
+        from cadeft80.csv_eft import load_fif
+        from cadeft80.fif_pdf import write_fif_db
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "fif.db")
+            write_fif_db([("010", "00550")], path)
+            self.assertEqual(load_fif(path, "fif"), {("0010", "00550")})
 
 
 class Eft80Tests(unittest.TestCase):
