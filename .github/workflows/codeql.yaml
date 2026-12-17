@@ -4,11 +4,19 @@ name: CodeQL Analysis
 on:
   push:
     branches: [ master ]
+    paths: &paths
+      - "**.py"
+      - ".github/workflows/codeql.yaml"
   pull_request:
     branches: [ master ]
+    paths: *paths
   schedule:
     - cron: '0 10 * * 0'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
