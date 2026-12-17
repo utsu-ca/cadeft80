@@ -3,8 +3,13 @@ name: Python
 on:
   push:
     branches: [ master ]
+    paths: &paths
+      - "**.py"
+      - "pyproject.toml"
+      - ".github/workflows/python.yml"
   pull_request:
     branches: [ master ]
+    paths: *paths
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
